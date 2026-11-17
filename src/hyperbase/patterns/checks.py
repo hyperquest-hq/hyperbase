@@ -26,7 +26,8 @@ def is_pattern(edge: Hyperedge) -> bool:
 
 
 def is_fun_pattern(edge: Hyperedge) -> bool:
-    """Check if edge is a functional pattern (var, atoms, lemma, any)."""
+    """Check if edge is a functional pattern: its connector is one of
+    ``PATTERN_FUNCTIONS`` (var, atoms, any, and, or, not, ...), untyped."""
     if edge.atom:
         return False
     return str(edge[0]) in const.PATTERN_FUNCTIONS

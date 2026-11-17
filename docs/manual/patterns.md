@@ -245,3 +245,45 @@ The inner pattern can itself be a functional pattern. For instance:
 matches any edge that contains `piano/C` or `(grand/M piano/C)` anywhere within it.
 
 When the inner pattern contains a variable, `deep` returns one result dictionary for each distinct binding. Matching `(deep COLOR/M)` against `(the/M (red/M piano/C))` produces two results, with `COLOR` bound to `the/M` and `red/M` respectively.
+
+### And, or, not
+
+Three functional patterns combine other patterns logically. They can be nested in each other and used wherever a pattern can, including as arguments or connectors of a larger pattern.
+
+The `and` functional pattern matches an edge if every one of its patterns matches that edge:
+
+```clojure
+(and pattern_1 ...)
+```
+
+The `or` functional pattern matches an edge if one of its patterns does. The patterns are tried in order, and the first one that matches provides the result:
+
+```clojure
+(or pattern_1 ...)
+```
+
+The `not` functional pattern takes a single pattern, and matches an edge if that pattern does not:
+
+```clojure
+(not pattern)
+```
+
+`not` is mostly useful to add negative conditions to other logical patterns. For example, this pattern matches relations where someone says something, provided that the relation mentions `mary/C` and contains no `not/M` anywhere:
+
+```clojure
+(and (says/P.{so} * *) (atoms mary/C) (not (deep not/M)))
+```
+
+Variables can be used inside `and` and `or`, and are assigned as usual. With `and`, the variables of all the patterns end up in the same result dictionary:
+
+```python
+from hyperbase import hedge
+pattern = hedge("(and (says/P.{so} WHO/C *) (says/P.{so} * WHAT/C))")
+edge = hedge("(says/P.so mary/C hello/C)")
+edge.match(pattern)  # [{"WHO": mary/C, "WHAT": hello/C}]
+```
+
+A `not` never assigns variables: whatever its pattern could capture belongs to a match that must not exist.
+
+!!! note
+    When a logical pattern is used as the connector of a larger pattern, as in `((or says/P.{so} claims/P.{so}) * *)`, the argument roles of the larger pattern are read from the first pattern it contains.

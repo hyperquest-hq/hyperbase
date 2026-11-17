@@ -44,6 +44,9 @@ def match_pattern(
     - `(class <pattern> <name>)` matches what `<pattern>` matches, provided the
       edge belongs to class `<name>` according to ``classes``; without
       ``classes`` it matches nothing.
+    - `(and <pattern> ...)` matches when every pattern matches the edge,
+      `(or <pattern> ...)` when one of them does, and `(not <pattern>)` when
+      the pattern does not (it binds no variables).
 
     The wildcards (`\\*`, `.` and `(\\*)`) can be used to specify variables,
     for example `\\*x`, `(CLAIM)` or `.ACTOR`. In case of a match, these
@@ -671,12 +674,38 @@ class Matcher:
             return self._match_atoms(
                 atom_patterns, atoms_list, curvars, atoms_tok_pos=atoms_tok_pos
             )
-        elif fun == "any":
+        elif fun in ("any", "or"):
             for pattern in fun_pattern[1:]:
                 matches = self.match(edge, pattern, curvars=curvars, tok_pos=tok_pos)
                 if len(matches) > 0:
                     return matches
             return []
+        elif fun == "and":
+            if len(fun_pattern) < 2:
+                raise RuntimeError("and pattern function needs at least one argument")
+            # Every pattern has to match this same edge: each one is matched
+            # with what the ones before it bound.
+            bindings: list[dict[str, Hyperedge]] = [curvars]
+            for pattern in fun_pattern[1:]:
+                extended: list[dict[str, Hyperedge]] = []
+                for variables in bindings:
+                    for match in self.match(
+                        edge, pattern, curvars=variables, tok_pos=tok_pos
+                    ):
+                        if match not in extended:
+                            extended.append(match)
+                if not extended:
+                    return []
+                bindings = extended
+            return bindings
+        elif fun == "not":
+            if len(fun_pattern) != 2:
+                raise RuntimeError("not pattern function must have one argument")
+            # A negation binds nothing: whatever the inner pattern would bind
+            # belongs to a match that must not exist.
+            if self.match(edge, fun_pattern[1], curvars=curvars, tok_pos=tok_pos):
+                return []
+            return [{**curvars}]
         elif fun == "deep":
             if len(fun_pattern) != 2:
                 raise RuntimeError("deep pattern function must have one argument")

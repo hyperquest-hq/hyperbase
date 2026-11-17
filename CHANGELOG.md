@@ -16,6 +16,7 @@
 - built-in REPL setting `check_badness` to render a badness panel after each parse, available regardless of the active parser plugin.
 - parser plugin settings have an optional flag to indicate that no parser reload is nodes, REPL adjusted to accommodate this mechanism.
 - functional patterns `deep` and `class`.
+- logical functional patterns `and`, `or` and `not`.
 - CLI `stats`, `dedup`, and `shuffle` commands.
 - `hyperbase.readers` entry-point group: readers can now be distributed as plugins, like parsers.
 - single source of truth for parser vocabulary.
@@ -24,6 +25,7 @@
 - pair conjunctions (`(%28%29/Jx portugal/Cp)`): single-argument conjunctions for bracketed or quoted text, with `SYMBOL_PAIRS` in the parser vocabulary and support in the correctness, coverage and alignment checks.
 - `check_dangling_symbols()` (`dangling-pair-symbol`, `dangling-punctuation`, severity 0) in `check_parse_correctness`, with `PUNCTUATION_SYMBOLS`/`is_punctuation` in the parser vocabulary; `conj-2-args-min` is now severity 1.
 - multi-token atoms: pair atoms and numbers written across tokens (`-100,000/Cq`) carry all their tokens (`Atom.extra_tok_pos`, `tok_pos` leaves `(p0 p1 ...)`), with `NUMBER_PATTERN`/`is_number` in the parser vocabulary.
+- and, or and not functional patterns.
 
 ### Changed
 

@@ -1,5 +1,7 @@
 import unittest
 
+import pytest
+
 from hyperbase import hedge
 from hyperbase.patterns import (
     common_pattern,
@@ -1503,6 +1505,113 @@ class TestPatterns(unittest.TestCase):
         assert edge is not None
         assert edge.is_fun_pattern()
         assert edge.mtype() == "C"
+
+    # logical patterns: and, or, not
+
+    SAYS = "(says/P.sr mary/Cp.s (are/P.sc you/Ci nice/Ca))"
+
+    def test_fun_or_first_alternative(self) -> None:
+        pattern = "((or says/P.sr writes/P.sr) * *)"
+        assert match_pattern(self.SAYS, pattern) == [{}]
+
+    def test_fun_or_no_alternative(self) -> None:
+        pattern = "((or shouts/P.{sr} writes/P.{sr}) * *)"
+        assert match_pattern(self.SAYS, pattern) == []
+
+    def test_fun_or_binds_the_matching_alternative(self) -> None:
+        pattern = "(says/P.sr * (or (is/P.{sc} */Ci (var */Ca A)) (var */R X)))"
+        assert match_pattern(self.SAYS, pattern) == [
+            {"X": hedge("(are/P.sc you/Ci nice/Ca)")}
+        ]
+
+    def test_fun_and_all_match(self) -> None:
+        pattern = "(and (says/P.{sr} * *) (atoms mary/Cp))"
+        assert match_pattern(self.SAYS, pattern) == [{}]
+
+    def test_fun_and_one_fails(self) -> None:
+        pattern = "(and (says/P.{sr} * *) (atoms john/Cp))"
+        assert match_pattern(self.SAYS, pattern) == []
+
+    def test_fun_and_single_member(self) -> None:
+        assert match_pattern(self.SAYS, "(and (says/P.{sr} * *))") == [{}]
+        assert match_pattern(self.SAYS, "(and (writes/P.{sr} * *))") == []
+
+    def test_fun_and_merges_variables(self) -> None:
+        pattern = "(and (says/P.sr WHO/C *) (says/P.sr * WHAT/R))"
+        assert match_pattern(self.SAYS, pattern) == [
+            {
+                "WHO": hedge("mary/Cp.s"),
+                "WHAT": hedge("(are/P.sc you/Ci nice/Ca)"),
+            }
+        ]
+
+    def test_fun_and_keeps_curvars(self) -> None:
+        pattern = "(and (says/P.sr WHO/C *) (atoms mary/Cp))"
+        result = match_pattern(self.SAYS, pattern, curvars={"Z": hedge("z/C")})
+        assert result == [{"Z": hedge("z/C"), "WHO": hedge("mary/Cp.s")}]
+
+    def test_fun_and_as_argument(self) -> None:
+        pattern = "(says/P.sr (and */C (atoms mary/Cp)) *)"
+        assert match_pattern(self.SAYS, pattern) == [{}]
+        pattern = "(says/P.sr (and */C (atoms john/Cp)) *)"
+        assert match_pattern(self.SAYS, pattern) == []
+
+    def test_fun_and_without_arguments(self) -> None:
+        # Built from a list: the string "(and)" parses as an atom.
+        with pytest.raises(RuntimeError):
+            match_pattern(self.SAYS, ["and"])
+
+    def test_fun_not_inner_matches(self) -> None:
+        assert match_pattern(self.SAYS, "(not (says/P.{sr} * *))") == []
+
+    def test_fun_not_inner_fails(self) -> None:
+        assert match_pattern(self.SAYS, "(not (writes/P.{sr} * *))") == [{}]
+
+    def test_fun_not_binds_nothing(self) -> None:
+        # The inner pattern fails, so its variable was never bound; what was
+        # already bound is kept.
+        pattern = "(not (writes/P.sr WHO/C *))"
+        assert match_pattern(self.SAYS, pattern) == [{}]
+        z = {"Z": hedge("z/C")}
+        assert match_pattern(self.SAYS, pattern, curvars=z) == [z]
+
+    def test_fun_not_one_argument(self) -> None:
+        with pytest.raises(RuntimeError):
+            match_pattern(self.SAYS, "(not says/P writes/P)")
+        with pytest.raises(RuntimeError):
+            match_pattern(self.SAYS, ["not"])
+
+    def test_fun_not_as_argument(self) -> None:
+        assert match_pattern(self.SAYS, "(says/P.sr (not john/Cp) *)") == [{}]
+        assert match_pattern(self.SAYS, "(says/P.sr (not mary/Cp) *)") == []
+
+    def test_fun_not_as_connector(self) -> None:
+        assert match_pattern(self.SAYS, "((not writes/P.{sr}) * *)") == [{}]
+        assert match_pattern(self.SAYS, "((not says/P.{sr}) * *)") == []
+
+    def test_fun_not_deep(self) -> None:
+        assert match_pattern(self.SAYS, "(not (deep nasty/Ca))") == [{}]
+        assert match_pattern(self.SAYS, "(not (deep nice/Ca))") == []
+
+    def test_fun_logical_nested(self) -> None:
+        pattern = (
+            "(and (says/P.sr WHO/C *)"
+            " (or (atoms john/Cp) (atoms mary/Cp))"
+            " (not (or (deep nasty/Ca) (deep rude/Ca))))"
+        )
+        assert match_pattern(self.SAYS, pattern) == [{"WHO": hedge("mary/Cp.s")}]
+        pattern = "(and (says/P.sr WHO/C *) (not (not (deep nasty/Ca))))"
+        assert match_pattern(self.SAYS, pattern) == []
+
+    def test_fun_logical_needs_untyped_connector(self) -> None:
+        # Parsed conjunctions and negations carry a type, and are ordinary
+        # edges.
+        for s in ("(and/J mary/C john/C)", "(or/J mary/C john/C)", "(not/M is/P)"):
+            edge = hedge(s)
+            assert edge is not None
+            assert not edge.is_fun_pattern()
+        assert match_pattern("(and/J mary/C john/C)", "(and/J * *)") == [{}]
+        assert match_pattern("(not/M is/P)", "(not/M */P)") == [{}]
 
 
 if __name__ == "__main__":

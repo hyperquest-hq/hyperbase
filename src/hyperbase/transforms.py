@@ -289,8 +289,8 @@ def transform(
 
     Patterns must contain only named variables; anonymous wildcards
     (``*``, ``.``, ``(*)``, ``...``) and functional patterns (``var``, ``any``,
-    ``atoms``, ``lemma``) raise ``ValueError``. The target's variables must be
-    a subset of the origin's variables.
+    ``atoms``, ``and``, ``not``, ...) raise ``ValueError``. The target's variables
+    must be a subset of the origin's variables.
 
     By default the rewrite is applied recursively (depth-first, once per
     level). Pass ``recursive=False`` for a shallow rewrite.
