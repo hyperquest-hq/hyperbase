@@ -31,6 +31,7 @@ ATOM_TYPES: tuple[str, ...] = (
     "Ma",
     "Mq",
     "Mm",
+    "Mv",
     "Mb",
     "Mg",
     "Mn",
@@ -183,6 +184,7 @@ MODIFIER_TO_CONCEPT: dict[str, str] = {
     "Mn": "Cx",  # negation
     "Mb": "Cx",  # adverbial / manner
     "Mm": "Cx",  # modal / tense / auxiliary
+    "Mv": "Cx",  # passive voice
 }
 
 # The subtypes a *repair* may actually rewrite, narrower than the table above.
@@ -192,7 +194,7 @@ MODIFIER_TO_CONCEPT: dict[str, str] = {
 # though it maps exactly: a determiner is never a member of a compound, so a
 # symbol between it and its head is something else -- the hyphen of
 # ``state-of-the-art``, or the ``#`` of ``die #MeToo``, which binds to
-# ``MeToo`` and not to ``die``. ``Mg``/``Mn``/``Mb``/``Mm`` are absent because
+# ``MeToo`` and not to ``die``. ``Mg``/``Mn``/``Mb``/``Mm``/``Mv`` are absent because
 # their fallback asserts a concept category for an intensifier or a negation
 # particle, which is worse than leaving the construction alone.
 CONVERTIBLE_MODIFIERS: frozenset[str] = frozenset({"Ma", "Mq", "Mx"})

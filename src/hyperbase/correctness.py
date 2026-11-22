@@ -322,7 +322,7 @@ def check_structural_quality(
                             3,
                         )
                     )
-                elif connector_type == "Mm" and target_mt != "P":
+                elif connector_type in {"Mm", "Mv"} and target_mt != "P":
                     current_errors.append(
                         (
                             f"bad-{connector_type.lower()}-target",

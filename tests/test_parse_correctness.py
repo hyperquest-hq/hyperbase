@@ -510,6 +510,17 @@ class TestNewSubtypeModifierRules:
         assert edge
         assert "bad-mb-target" in _codes(check_parse_correctness(edge, []))
 
+    def test_passive_voice_on_predicate_ok(self):
+        edge = hedge("((was/Mv (by/Mv accused/Pv.so)) journalists/Cc israel/Cp)")
+        assert edge
+        tokens = ["israel", "was", "accused", "by", "journalists"]
+        assert check_parse_correctness(edge, tokens, strict=True) == {}
+
+    def test_passive_voice_on_concept_flagged(self):
+        edge = hedge("(by/Mv journalists/Cc)")
+        assert edge
+        assert "bad-mv-target" in _codes(check_parse_correctness(edge, []))
+
 
 class TestVocabulary:
     """A parse may only use admissible atom types and special atoms."""
