@@ -8,6 +8,6 @@
 
 ::: hyperbase.hyperedge
 
-## Parsers module
+## Edge records
 
-::: hyperbase.parsers
+::: hyperbase.edge_record

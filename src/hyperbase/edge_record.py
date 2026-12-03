@@ -8,7 +8,16 @@ from hyperbase.hyperedge import Hyperedge
 
 
 @dataclass
-class ParseResult:
+class EdgeRecord:
+    """One sentence as a hyperedge: its edge, source text and tokens, and the
+    ``tok_pos`` tree aligning each atom to its tokens, with the record's
+    provenance.
+
+    The line format of edge-records ``.jsonl`` files, whatever made them (a
+    parser, a model, an annotator). :func:`hyperbase.builders.hedge` turns one
+    into an edge carrying its text and token metadata.
+    """
+
     edge: Hyperedge
     text: str
     tokens: list[str]
@@ -37,7 +46,7 @@ class ParseResult:
         return json.dumps(self.to_dict(), ensure_ascii=False, default=str)
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> ParseResult:
+    def from_dict(cls, d: dict[str, Any]) -> EdgeRecord:
         from hyperbase.builders import hedge
 
         edge = d["edge"]
@@ -69,5 +78,5 @@ class ParseResult:
         )
 
     @classmethod
-    def from_json(cls, json_str: str) -> ParseResult:
+    def from_json(cls, json_str: str) -> EdgeRecord:
         return cls.from_dict(json.loads(json_str))

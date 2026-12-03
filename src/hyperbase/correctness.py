@@ -4,12 +4,12 @@ from collections import Counter
 from typing import TYPE_CHECKING
 
 import hyperbase.constants as const
-from hyperbase.constants import EdgeType
-from hyperbase.parsers.vocabulary import (
+from hyperbase.constants import (
     ARGROLE_LETTERS,
     SINGLETON_ARGROLES,
     VALID_B_ARGROLES,
     VALID_P_ARGROLES,
+    EdgeType,
     pair_symbols,
 )
 

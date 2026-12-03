@@ -1,7 +1,7 @@
 import unittest
 
 from hyperbase.builders import hedge
-from hyperbase.parsers.result import ParseResult
+from hyperbase.edge_record import EdgeRecord
 
 
 class TestHyperedgeText(unittest.TestCase):
@@ -13,8 +13,8 @@ class TestHyperedgeText(unittest.TestCase):
         atom = hedge("sky/C")
         assert atom.text is None
 
-    def test_hedge_parse_result_top_level_text(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_top_level_text(self):
+        pr = EdgeRecord(
             edge=hedge("(is/P.so (the/M sky/C) blue/C)"),
             text="The sky is blue.",
             tokens=["The", "sky", "is", "blue", "."],
@@ -25,10 +25,10 @@ class TestHyperedgeText(unittest.TestCase):
         # is not an atom, so it is excluded.
         assert result.text == "The sky is blue"
 
-    def test_hedge_parse_result_parenthesized_position(self):
+    def test_hedge_edge_record_parenthesized_position(self):
         # "(16)"-style positions, as stored for a one-element edge, read back
         # as parenthesized atoms; their index is still the number inside
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(and/Jx (given/Pv.x he/Ci) (hampered/Pv))"),
             text="he given and hampered",
             tokens=["he", "given", "and", "hampered"],
@@ -37,10 +37,10 @@ class TestHyperedgeText(unittest.TestCase):
         result = hedge(pr)
         assert result[2].tok_pos == 3
 
-    def test_hedge_parse_result_pair_atom_carries_its_closer(self):
+    def test_hedge_edge_record_pair_atom_carries_its_closer(self):
         # the pair atom's leaf (5 7) names both symbols, so the closer belongs
         # to every edge holding the atom
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(in/Tl (:/J/. coimbra/Cp (%28%29/Jx portugal/Cp)))"),
             text="born in Coimbra (Portugal) today",
             tokens=["born", "in", "Coimbra", "(", "Portugal", ")", "today"],
@@ -54,9 +54,9 @@ class TestHyperedgeText(unittest.TestCase):
         assert pair.text == "(Portugal)"
         assert result.text == "in Coimbra (Portugal)"
 
-    def test_hedge_parse_result_number_atom_spells_its_tokens(self):
+    def test_hedge_edge_record_number_atom_spells_its_tokens(self):
         # a number written across tokens is one atom whose leaf lists them all
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(is/Pv.so temperature/Cc (+/B.am/. -100,000/Cq degrees/Cc))"),
             text="temperature is -100,000 degrees.",
             tokens=["temperature", "is", "-", "100", ",", "000", "degrees", "."],
@@ -69,8 +69,8 @@ class TestHyperedgeText(unittest.TestCase):
         assert number.text == "-100,000"
         assert result[2].text == "-100,000 degrees"
 
-    def test_hedge_parse_result_atom_text(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_atom_text(self):
+        pr = EdgeRecord(
             edge=hedge("(is/P.so (the/M sky/C) blue/C)"),
             text="The sky is blue.",
             tokens=["The", "sky", "is", "blue", "."],
@@ -82,8 +82,8 @@ class TestHyperedgeText(unittest.TestCase):
         # blue/C -> token at position 3 -> "blue"
         assert result[2].text == "blue"
 
-    def test_hedge_parse_result_subedge_text(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_subedge_text(self):
+        pr = EdgeRecord(
             edge=hedge("(is/P.so (the/M sky/C) blue/C)"),
             text="The sky is blue.",
             tokens=["The", "sky", "is", "blue", "."],
@@ -97,8 +97,8 @@ class TestHyperedgeText(unittest.TestCase):
         # sky/C -> position 1 -> "sky"
         assert result[1][1].text == "sky"
 
-    def test_hedge_parse_result_preserves_edge_structure(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_preserves_edge_structure(self):
+        pr = EdgeRecord(
             edge=hedge("(is/P.so (the/M sky/C) blue/C)"),
             text="The sky is blue.",
             tokens=["The", "sky", "is", "blue", "."],
@@ -107,8 +107,8 @@ class TestHyperedgeText(unittest.TestCase):
         result = hedge(pr)
         assert str(result) == "(is/P.so (the/M sky/C) blue/C)"
 
-    def test_hedge_parse_result_neg_pos(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_neg_pos(self):
+        pr = EdgeRecord(
             edge=hedge("(+/B a/C b/C)"),
             text="a and b",
             tokens=["a", "and", "b"],
@@ -123,8 +123,8 @@ class TestHyperedgeText(unittest.TestCase):
         # b/C -> position 2 -> "b"
         assert result[2].text == "b"
 
-    def test_hedge_parse_result_gap_tokens(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_gap_tokens(self):
+        pr = EdgeRecord(
             edge=hedge("(+/B a/C b/C)"),
             text="a and b",
             tokens=["a", "and", "b"],
@@ -135,8 +135,8 @@ class TestHyperedgeText(unittest.TestCase):
         # interior "and" is kept, no prefix/suffix to trim.
         assert result.text == "a and b"
 
-    def test_hedge_parse_result_single_atom(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_single_atom(self):
+        pr = EdgeRecord(
             edge=hedge("hello/C"),
             text="Hello",
             tokens=["Hello"],
@@ -147,8 +147,8 @@ class TestHyperedgeText(unittest.TestCase):
         assert result.atom
         assert str(result) == "hello/C"
 
-    def test_hedge_parse_result_nested(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_nested(self):
+        pr = EdgeRecord(
             edge=hedge(
                 "(say/P.so (the/M man/C) (that/T (is/P.sc (the/M sky/C) blue/C)))"
             ),
@@ -170,8 +170,8 @@ class TestHyperedgeText(unittest.TestCase):
         # min=4, max=7 -> "the sky is blue"
         assert result[2][1].text == "the sky is blue"
 
-    def test_hedge_parse_result_metadata_on_atoms(self):
-        pr = ParseResult(
+    def test_hedge_edge_record_metadata_on_atoms(self):
+        pr = EdgeRecord(
             edge=hedge("(is/P.so (the/M sky/C) blue/C)"),
             text="The sky is blue.",
             tokens=["The", "sky", "is", "blue", "."],
@@ -190,10 +190,10 @@ class TestHyperedgeText(unittest.TestCase):
         # synthetic atom (none here, but sanity-check root tokens)
         assert result.tokens == ("The", "sky", "is", "blue", ".")
 
-    def test_hedge_parse_result_punctuation_fidelity(self):
+    def test_hedge_edge_record_punctuation_fidelity(self):
         # Sub-edge text should preserve the comma glued to "Hello", not
         # produce "Hello , world".
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(+/B hello/Cn world/Cn)"),
             text="Hello, world",
             tokens=["Hello", ",", "world"],
@@ -204,12 +204,12 @@ class TestHyperedgeText(unittest.TestCase):
         # No atom claims position 1 (the comma), so the run is contiguous.
         assert result.text == "Hello, world"
 
-    def test_hedge_parse_result_real_unused_atom_splits_runs(self):
+    def test_hedge_edge_record_real_unused_atom_splits_runs(self):
         # An edge where two of the tokens that ARE claimed by the parse fall
         # in the middle of our sub-edge's range. Not realistic to handcraft a
         # full parse, but we can simulate by giving a tok_pos tree that
         # claims positions our outer edge doesn't reference.
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(+/B john/Cp apples/Cn)"),
             # The wider parse claims positions 0, 4, 5, 6 -- but our edge
             # only references 0 and 6. Positions 4, 5 are claimed-but-unused
@@ -239,11 +239,11 @@ class TestHyperedgeText(unittest.TestCase):
         assert result[2].tok_pos == 8
         assert result[2].text == "apples"
 
-    def test_hedge_parse_result_offset_failure_local_fallback(self):
+    def test_hedge_edge_record_offset_failure_local_fallback(self):
         # A token that doesn't appear in the source text. The cursor-scan
         # returns None for that span; the affected atom falls back to the
         # tokens list, no crash.
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(+/B foo/Cn bar/Cn)"),
             text="something else entirely",
             tokens=["something", "missing", "entirely"],

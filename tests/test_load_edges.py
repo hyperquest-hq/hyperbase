@@ -8,14 +8,14 @@ from tempfile import NamedTemporaryFile
 import pytest
 
 from hyperbase.builders import hedge
+from hyperbase.edge_record import EdgeRecord
 from hyperbase.loaders import load_edges
-from hyperbase.parsers.result import ParseResult
 
 
-def _make_parse_result() -> ParseResult:
+def _make_edge_record() -> EdgeRecord:
     edge = hedge("(is a/1 b/1)")
     tok_pos = hedge("(1 0 2)")
-    return ParseResult(
+    return EdgeRecord(
         edge=edge,
         text="a is b",
         tokens=["a", "is", "b"],
@@ -39,13 +39,13 @@ class TestLoadEdgesFromSequence(unittest.TestCase):
         assert edges[1] == h2
 
     def test_list_of_dicts(self):
-        pr = _make_parse_result()
+        pr = _make_edge_record()
         edges = load_edges([pr.to_dict()])
         assert len(edges) == 1
         assert str(edges[0][0]) == "is"
 
     def test_mixed_types(self):
-        pr = _make_parse_result()
+        pr = _make_edge_record()
         edges = load_edges(["(src x/1 y/1)", pr.to_dict(), hedge("hello/1")])
         assert len(edges) == 3
 
@@ -57,8 +57,8 @@ class TestLoadEdgesFromSequence(unittest.TestCase):
         edges = load_edges(gen())
         assert len(edges) == 2
 
-    def test_parse_result_items(self):
-        pr = _make_parse_result()
+    def test_edge_record_items(self):
+        pr = _make_edge_record()
         edges = load_edges([pr])
         assert len(edges) == 1
 
@@ -107,8 +107,8 @@ class TestLoadEdgesFromTextFile(unittest.TestCase):
 
 class TestLoadEdgesFromJsonlFile(unittest.TestCase):
     def test_jsonl_file(self):
-        pr1 = _make_parse_result()
-        pr2 = _make_parse_result()
+        pr1 = _make_edge_record()
+        pr2 = _make_edge_record()
 
         with NamedTemporaryFile(
             mode="w", suffix=".jsonl", delete=False, encoding="utf-8"
@@ -138,7 +138,7 @@ class TestLoadEdgesFromJsonFile(unittest.TestCase):
         Path(path).unlink()
 
     def test_json_file_with_dicts(self):
-        pr = _make_parse_result()
+        pr = _make_edge_record()
         data = [pr.to_dict()]
         with NamedTemporaryFile(
             mode="w", suffix=".json", delete=False, encoding="utf-8"

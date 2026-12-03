@@ -1313,11 +1313,11 @@ class TestHyperedge(unittest.TestCase):
         assert str(result) == "apples/C"
 
     def test_tok_pos_tree_round_trip(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
         from hyperbase.transforms import tok_pos_tree
 
         original = "(2 (0 1) 3)"
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(is/P.so (the/M sky/C) blue/C)"),
             text="The sky is blue.",
             tokens=["The", "sky", "is", "blue", "."],
@@ -1329,11 +1329,11 @@ class TestHyperedge(unittest.TestCase):
 
     def test_tok_pos_tree_round_trips_a_pair_leaf(self):
         from hyperbase.builders import tok_pos_index
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
         from hyperbase.transforms import tok_pos_tree
 
         original = "(0 ((1 3) 2))"
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge('(as/Te (""/Jx mary/Cp))'),
             text='as "Mary"',
             tokens=["as", '"', "Mary", '"'],
@@ -1345,11 +1345,11 @@ class TestHyperedge(unittest.TestCase):
         assert tok_pos_index(hedge(original)[1][0]) == 1
 
     def test_tok_pos_tree_synthetic_atom(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
         from hyperbase.transforms import tok_pos_tree
 
         original = "(-1 0 2)"
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(+/B a/C b/C)"),
             text="a and b",
             tokens=["a", "and", "b"],
@@ -1360,10 +1360,10 @@ class TestHyperedge(unittest.TestCase):
         assert str(regenerated) == original
 
     def test_transform_preserves_metadata_on_atoms(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
         from hyperbase.transforms import tok_pos_tree
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(eats/Pd.so john/C apples/C)"),
             text="John eats apples",
             tokens=["John", "eats", "apples"],
@@ -1384,9 +1384,9 @@ class TestHyperedge(unittest.TestCase):
         assert str(tok_pos_tree(result)) == "(1 0 2)"
 
     def test_simplify_preserves_tok_pos(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(is/Pd.so (the/Md sky/Cn) blue/Cc)"),
             text="The sky is blue",
             tokens=["The", "sky", "is", "blue"],
@@ -1399,9 +1399,9 @@ class TestHyperedge(unittest.TestCase):
         assert simplified[2].text_span == (11, 15)
 
     def test_replace_argroles_preserves_tok_pos(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(is/P.sc john/C tired/C)"),
             text="John is tired",
             tokens=["John", "is", "tired"],
@@ -1425,9 +1425,9 @@ class TestHyperedge(unittest.TestCase):
         assert result == edge
 
     def test_transform_preserves_root_text_same_roots(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(eats/Pd.so john/C apples/C)"),
             text="John eats apples",
             tokens=["John", "eats", "apples"],
@@ -1444,9 +1444,9 @@ class TestHyperedge(unittest.TestCase):
         assert result.tokens == ("John", "eats", "apples")
 
     def test_transform_derives_root_text_when_roots_change(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(eats/Pd.so john/C apples/C)"),
             text="John eats apples",
             tokens=["John", "eats", "apples"],
@@ -1464,9 +1464,9 @@ class TestHyperedge(unittest.TestCase):
         assert result.text == "apples"
 
     def test_replace_argroles_preserves_root_text(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(is/P.sc john/C tired/C)"),
             text="John is tired",
             tokens=["John", "is", "tired"],
@@ -1478,9 +1478,9 @@ class TestHyperedge(unittest.TestCase):
         assert result.tokens == ("John", "is", "tired")
 
     def test_add_argument_preserves_root_text_when_arg_in_source(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(eats/Pd.so john/C)"),
             text="John eats apples",
             tokens=["John", "eats", "apples"],
@@ -1488,7 +1488,7 @@ class TestHyperedge(unittest.TestCase):
         )
         loaded = hedge(pr)
         # Build the new arg from the parse so it carries source spans.
-        apples_pr = ParseResult(
+        apples_pr = EdgeRecord(
             edge=hedge("apples/C"),
             text="John eats apples",
             tokens=["John", "eats", "apples"],
@@ -1501,9 +1501,9 @@ class TestHyperedge(unittest.TestCase):
         assert result.text == "John eats apples"
 
     def test_transform_constant_inherits_metadata_by_root(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(yesterday/Mt died/Mn fido/Cc)"),
             text="Yesterday died Fido",
             tokens=["Yesterday", "died", "Fido"],
@@ -1519,9 +1519,9 @@ class TestHyperedge(unittest.TestCase):
         assert result[1].text_span == (10, 14)
 
     def test_replace_atom_inherits_metadata_when_same_root(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(eats/Pd.so john/C apples/C)"),
             text="John eats apples",
             tokens=["John", "eats", "apples"],
@@ -1537,9 +1537,9 @@ class TestHyperedge(unittest.TestCase):
         assert result[2].text_span == (10, 16)
 
     def test_replace_atom_no_inherit_when_root_differs(self):
-        from hyperbase.parsers.result import ParseResult
+        from hyperbase.edge_record import EdgeRecord
 
-        pr = ParseResult(
+        pr = EdgeRecord(
             edge=hedge("(eats/Pd.so john/C apples/C)"),
             text="John eats apples",
             tokens=["John", "eats", "apples"],

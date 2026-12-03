@@ -61,14 +61,11 @@ nav:
   - Publications & Use Cases: pubs-cases.md
   - Tutorials:
     - Playing with Hyperedges: tutorials/playing-with-hyperedges.md
-    - Parsing a Sentence: tutorials/parsing-a-sentence.md
   - Manual:
     - Overview: manual/overview.md
     - Notation: manual/notation.md
     - Hyperedges: manual/hyperedges.md
     - Patterns: manual/patterns.md
-    - Parsers: manual/parsers.md
-    - Readers: manual/readers.md
     - API Reference: manual/api.md
   - Authors: authors.md
 

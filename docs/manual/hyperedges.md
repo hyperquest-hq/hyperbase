@@ -11,7 +11,7 @@ The root namespace `hyperbase` contains the most fundamental function of the lib
 - **str** -- a string representation in SH notation
 - **list** or **tuple** -- a Python sequence, recursively converted
 - **Hyperedge** or **Atom** -- returned as-is
-- **ParseResult** -- a parse result from a parser, including text-to-atom mappings
+- **EdgeRecord** -- an edge with its source text and tokens, including text-to-atom mappings
 
 It returns an instance of `Hyperedge` (or its subclass `Atom` for atomic edges), or `None` if the input cannot be parsed.
 
@@ -356,7 +356,7 @@ Returns a normalized version of the edge where argument roles (and their corresp
 
 ## The text attribute
 
-Both `Hyperedge` and `Atom` objects have a `text` attribute that stores the original natural language text from which the hyperedge was parsed. This is set automatically when creating a hyperedge from a `ParseResult`:
+Both `Hyperedge` and `Atom` objects have a `text` attribute that stores the original natural language text the hyperedge stands for. This is set automatically when creating a hyperedge from an `EdgeRecord`:
 
 ```python
 for result in parser.parse("Mary plays chess."):

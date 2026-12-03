@@ -6,7 +6,7 @@ from hyperbase.cli._io import atomic_write, resolve_io
 
 
 def run_shuffle(args: argparse.Namespace) -> None:
-    """Randomly shuffle the lines of a JSONL parse-results file.
+    """Randomly shuffle the lines of a JSONL edge-records file.
 
     Lines are treated as opaque text -- nothing is parsed or dropped except
     blank lines -- so the original ordering is the only thing changed. Writes

@@ -26,25 +26,18 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
-dependencies = [
-    "tqdm>=4.65.0",
-    "prompt-toolkit>=3.0.0",
-    "rich>=13.0.0",
-]
+dependencies = []
 
 [project.scripts]
 hyperbase = "hyperbase.cli:main"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "mypy>=1.8.0",
     "ruff>=0.2.2",
     "pre-commit>=3.6.2",
-    "types-passlib>=1.7.7.20240106",
-    "coverage>=7.4.3",
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.24",
-    "click==8.2.1",  # pinned to prevent bug with mkdocs reload on change
     "pytest>=9.0.0",
 ]
 

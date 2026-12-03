@@ -19,8 +19,8 @@ class ArgRole(str, Enum):
     """Argument roles for predicates and builders.
 
     Every role letter that can occur in a *pattern* or in legacy data, which is
-    why the ordering table below covers all of them. What a *parser* may emit is
-    the much narrower vocabulary in :mod:`hyperbase.parsers.vocabulary`.
+    why the ordering table below covers all of them. What a well-formed edge may
+    carry is the much narrower set in :data:`ARGROLE_LETTERS`.
     """
 
     MAIN = "m"
@@ -38,8 +38,7 @@ class ArgRole(str, Enum):
 
 
 # Pre-defined system atoms. These belong to the pattern machinery, not to
-# parser output -- the special atoms a parser may produce are listed in
-# hyperbase.parsers.vocabulary.SPECIAL_ATOMS.
+# parser output.
 compound_noun_builder = "+/B/."
 possessive_builder = "poss/Bp.am/."
 list_of_matches_builder = "list/J/."
@@ -56,6 +55,53 @@ PATTERN_FUNCTIONS: set[str] = {
     "or",
     "not",
 }
+
+# Every argrole letter a well-formed edge may carry, on any connector. Parsers
+# use this order as the label order of their arc-role head: keep it stable.
+ARGROLE_LETTERS: tuple[str, ...] = ("s", "o", "x", "m", "a")
+# Valid argrole letters by connector main type.
+VALID_P_ARGROLES: frozenset[str] = frozenset("sox")
+VALID_B_ARGROLES: frozenset[str] = frozenset("ma")
+# Roles that may appear at most once on a single connector.
+SINGLETON_ARGROLES: tuple[str, ...] = ("s", "o", "a", "m")
+
+# Bracket and quote pairs, opener -> closer. Text enclosed in a pair is wrapped
+# in a one-argument *pair conjunction* whose root spells both symbols:
+# ``(%28%29/Jx portugal/Cp)``, ``(""/Jx (red/Ma mary/Cp))``. The atom is aligned
+# to the opener and claims the closer too. Curly single quotes are absent
+# because tokenizers fold them onto ``'``; ``<>`` is absent because it is
+# far more often a comparison than a bracket.
+SYMBOL_PAIRS: dict[str, str] = {
+    "(": ")",
+    "[": "]",
+    "{": "}",
+    "\uff08": "\uff09",  # fullwidth parentheses
+    "\uff3b": "\uff3d",  # fullwidth square brackets
+    '"': '"',
+    "'": "'",
+    "''": "''",  # double apostrophe as a quote; the tokenizer may split it
+    "\u201c": "\u201d",  # English double quotes
+    "\u201e": "\u201c",  # German double quotes
+    "\u00ab": "\u00bb",  # guillemets
+    "\u2039": "\u203a",  # single guillemets
+    "\u300c": "\u300d",  # CJK corner brackets
+    "\u300e": "\u300f",  # CJK white corner brackets
+    "\u300a": "\u300b",  # CJK double angle brackets
+    "\u3008": "\u3009",  # CJK angle brackets
+    "\u3010": "\u3011",  # CJK black lenticular brackets
+}
+_PAIR_ROOTS: dict[str, tuple[str, str]] = {
+    opener + closer: (opener, closer) for opener, closer in SYMBOL_PAIRS.items()
+}
+
+
+def pair_symbols(decoded_root: str) -> tuple[str, str] | None:
+    """``(opener, closer)`` if *decoded_root* spells a pair of :data:`SYMBOL_PAIRS`.
+
+    Expects a percent-decoded root (``'()'``, not ``'%28%29'``).
+    """
+    return _PAIR_ROOTS.get(decoded_root)
+
 
 # Argument role ordering for normalisation
 argrole_order: dict[str, int] = {

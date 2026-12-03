@@ -6,7 +6,7 @@ from hyperbase.cli._io import atomic_write, resolve_io
 
 
 def run_dedup(args: argparse.Namespace) -> None:
-    """Remove duplicate sentences from a JSONL parse-results file.
+    """Remove duplicate sentences from a JSONL edge-records file.
 
     Keeps the first occurrence of each distinct ``text`` (exact match, the same
     key used by ``stats`` duplicate detection) and drops the rest. Writes either
@@ -26,7 +26,7 @@ def run_dedup(args: argparse.Namespace) -> None:
                 continue
             total += 1
             # Key on the raw ``text`` field only. We deliberately do NOT
-            # reconstruct a ParseResult: that would run hedge() on the edge
+            # reconstruct an EdgeRecord: that would run hedge() on the edge
             # string and drop an otherwise-valid line whose edge fails to
             # parse. Kept lines are written verbatim (byte-lossless).
             try:

@@ -4,12 +4,12 @@ import pytest
 
 from hyperbase.builders import hedge
 from hyperbase.cli.shuffle import run_shuffle
-from hyperbase.parsers.result import ParseResult
+from hyperbase.edge_record import EdgeRecord
 
 
 def _line(text: str) -> str:
     tokens = text.split()
-    pr = ParseResult(
+    pr = EdgeRecord(
         edge=hedge("(is/P a/C b/C)"),
         text=text,
         tokens=tokens,

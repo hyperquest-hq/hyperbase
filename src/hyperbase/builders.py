@@ -5,8 +5,8 @@ from collections.abc import Iterable, Iterator
 from typing import Any, cast
 
 from hyperbase.constants import ATOM_ENCODE_TABLE
+from hyperbase.edge_record import EdgeRecord
 from hyperbase.hyperedge import Atom, Hyperedge, UniqueAtom
-from hyperbase.parsers.result import ParseResult
 
 
 def str_to_atom(s: str) -> str:
@@ -326,10 +326,10 @@ def _walk_atoms(edges: tuple[Hyperedge, ...]) -> Iterator[Hyperedge]:
 
 
 def hedge(
-    source: str | Hyperedge | list | tuple | ParseResult,
+    source: str | Hyperedge | list | tuple | EdgeRecord,
 ) -> Hyperedge:
     """Create a hyperedge."""
-    if isinstance(source, ParseResult):
+    if isinstance(source, EdgeRecord):
         _source = source
         offsets = _compute_token_offsets(_source.tokens, _source.text)
         # Compute claimed = all token positions referenced by atoms in the

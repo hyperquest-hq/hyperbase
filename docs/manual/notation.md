@@ -246,14 +246,14 @@ Appositives ("Obama, the president") are *not* builders: express them with a con
 
 ### Pair conjunctions
 
-Text enclosed in a pair of brackets or quotes is wrapped in a conjunction with a single argument, whose root spells both symbols (percent-encoded as usual): `(in/Tl (:/J/. coimbra/Cp (%28%29/Jx portugal/Cp)))` for "in Coimbra (Portugal)", `(as/Te (""/Jx (+/B.am/. red/Ca mary/Cp)))` for 'as "Red Mary"'. This is the one conjunction that may take a single argument. Any other is an error (`conj-2-args-min`), but a lesser one (severity 1) than a bracket, quote or other punctuation left as an atom where it does nothing (`dangling-pair-symbol`, `dangling-punctuation`, severity 0). The admissible pairs are `SYMBOL_PAIRS` in `hyperbase.parsers.vocabulary`.
+Text enclosed in a pair of brackets or quotes is wrapped in a conjunction with a single argument, whose root spells both symbols (percent-encoded as usual): `(in/Tl (:/J/. coimbra/Cp (%28%29/Jx portugal/Cp)))` for "in Coimbra (Portugal)", `(as/Te (""/Jx (+/B.am/. red/Ca mary/Cp)))` for 'as "Red Mary"'. This is the one conjunction that may take a single argument. Any other is an error (`conj-2-args-min`), but a lesser one (severity 1) than a bracket, quote or other punctuation left as an atom where it does nothing (`dangling-pair-symbol`, `dangling-punctuation`, severity 0). The admissible pairs are `SYMBOL_PAIRS` in `hyperbase.constants`.
 
 ### Multi-token atoms
 
 An atom normally carries one token. Two kinds of atom may carry several:
 
 - a pair atom spells its opening and closing symbols (`%28%29/Jx` over `(` and `)`);
-- a number written across several tokens is a single quantitative concept spelling it as written: `-100,000/Cq` over `-` `100` `,` `000`, `134%2e34/Cq` over `134` `.` `34`. What counts as a number is `NUMBER_PATTERN` in `hyperbase.parsers.vocabulary`.
+- a number written across several tokens is a single quantitative concept spelling it as written: `-100,000/Cq` over `-` `100` `,` `000`, `134%2e34/Cq` over `134` `.` `34`. What counts as a number is `NUMBER_PATTERN` in `hyperparser.vocabulary`.
 
 In a `tok_pos` tree such an atom's leaf lists all its tokens: `(3 (-1 4 ((5 7) 6)))` for "in Coimbra (Portugal)", `(1 0 (2 3 4 5))` for "temperature is -100,000". The tokens must spell the atom's root, and they are part of the text of every edge that holds the atom. A reader that wants one position per atom (`tok_pos_index`) gets the first.
 
@@ -261,7 +261,7 @@ In a `tok_pos` tree such an atom's leaf lists all its tokens: `(3 (-1 4 ((5 7) 6
 
 Special atoms are annotated with the reserved `.` namespace.
 
-The machine-readable inventory of the atom types and special atoms below lives in `hyperbase.parsers.vocabulary`, and `hyperbase.parsers.correctness` checks every parse against it: an atom with a type outside those tables, or an atom in the reserved `.` namespace that is not one of the special atoms, is reported as a correctness failure. This stricter contract applies to *parser output* only — a hand-written or domain-specific hyperedge may still use any subtype it likes.
+The machine-readable inventory of the atom types and special atoms below lives in hyperparser's `hyperparser.vocabulary`, and `hyperparser.correctness` checks every parse against it: an atom with a type outside those tables, or an atom in the reserved `.` namespace that is not one of the special atoms, is reported as a correctness failure. This stricter contract applies to *parser output* only — a hand-written or domain-specific hyperedge may still use any subtype it likes.
 
 | Atom | Purpose | Example |
 |------|---------|---------|

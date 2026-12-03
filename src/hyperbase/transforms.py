@@ -258,7 +258,7 @@ def tok_pos_tree(edge: Hyperedge) -> Hyperedge:
 
     Each atom in the result holds the source token index of the corresponding
     atom in *edge* (``tok_pos`` if set, else ``-1`` for synthetic atoms).
-    Suitable for serialisation as the ``tok_pos`` field of a parse-result
+    Suitable for serialisation as the ``tok_pos`` field of an edge-record
     JSONL row.
     """
     if edge.atom:

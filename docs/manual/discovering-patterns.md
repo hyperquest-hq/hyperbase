@@ -4,26 +4,19 @@ Patterns are useful to identify hyperedge structures from which knowledge can be
 
 ## A simple example
 
-To exemplify, let us first generate a hypergraph parsed from real text. For this, we will use the "wikipedia" reader / parser, which extracts the text from a Wikipedia page identified by its URL, and then populates a hypergraph by parsing each sentence of the text into a hyperedge. Let us run this reader / parser from the command line:
-
-```
-$ hyperbase --hg ai.db --url https://en.wikipedia.org/wiki/Artificial_intelligence wikipedia
-```
-
-Once it finishes, we will have the `ai.db` hypergraph database in the current directory. Let us now simply find the most common patterns in this hypergraph:
+To exemplify, let us use hyperedges parsed from real text: an edge-records file (`ai.jsonl`, one parsed sentence per line, as a parser such as hyperparser writes it) holding the Wikipedia article on artificial intelligence. Let us load its hyperedges and find the most common patterns:
 
 ```python
-from hyperbase import hgraph
+from hyperbase import load_edges
 from hyperbase.patterns import PatternCounter
 
-hg = hgraph("ai.db")
+edges = load_edges("ai.jsonl")
 pc = PatternCounter()
-for edge in hg.all():
-    if hg.is_primary(edge):
-        pc.count(edge)
+for edge in edges:
+    pc.count(edge)
 ```
 
-We see above that we create a `PatternCounter` object and then iterate through all the primary hyperedges in the hypergraph, feeding it to the counter one at a time by way of calling the `count(edge)` method. By default, the `PatternCounter` recurses into the internal structure of each hyperedge, so inner constructs are also counted. Let us now query for the 10 most common patterns found:
+We see above that we create a `PatternCounter` object and then iterate through all the hyperedges, feeding it to the counter one at a time by way of calling the `count(edge)` method. By default, the `PatternCounter` recurses into the internal structure of each hyperedge, so inner constructs are also counted. Let us now query for the 10 most common patterns found:
 
 ```pycon
 >>> pc.patterns.most_common(10)
@@ -43,9 +36,8 @@ We see that most patterns are related to concept construction. We can set the `c
 
 ```python
 pc = PatternCounter(count_subedges=False)
-for edge in hg.all():
-    if hg.is_primary(edge):
-        pc.count(edge)
+for edge in edges:
+    pc.count(edge)
 ```
 
 ```pycon
@@ -72,9 +64,8 @@ By default, all hyperedges are expanded. The constructor argument `expansions` d
 
 ```python
 pc = PatternCounter(expansions={"(*/P * * ...)"})
-for edge in hg.all():
-    if hg.is_primary(edge):
-        pc.count(edge)
+for edge in edges:
+    pc.count(edge)
 ```
 
 ```pycon
@@ -99,9 +90,8 @@ The examples we have seen so far produce completely abstract patterns. It is als
 
 ```python
 pc = PatternCounter(expansions={"(*/P * * ...)"}, match_roots={"*/P"})
-for edge in hg.all():
-    if hg.is_primary(edge):
-        pc.count(edge)
+for edge in edges:
+    pc.count(edge)
 ```
 
 ```pycon
@@ -122,9 +112,8 @@ Notice that `match_roots` also causes the expansion of the matched expression, e
 
 ```python
 pc = PatternCounter(expansions={"(*/P * * ...)"}, match_roots={"./P"})
-for edge in hg.all():
-    if hg.is_primary(edge):
-        pc.count(edge)
+for edge in edges:
+    pc.count(edge)
 ```
 
 ```pycon
@@ -147,9 +136,8 @@ One might also be interested in including subtypes in the patterns. Again, this 
 
 ```python
 pc = PatternCounter(expansions={"(*/M */C)"}, match_roots={"*/M"}, match_subtypes={"*/M"})
-for edge in hg.all():
-    if hg.is_primary(edge):
-        pc.count(edge)
+for edge in edges:
+    pc.count(edge)
 ```
 
 ```pycon

@@ -6,8 +6,8 @@ from os import PathLike
 from pathlib import Path
 
 from hyperbase.builders import hedge
+from hyperbase.edge_record import EdgeRecord
 from hyperbase.hyperedge import Hyperedge
-from hyperbase.parsers.result import ParseResult
 
 
 def load_edges(
@@ -18,13 +18,13 @@ def load_edges(
 
     *source* can be:
     - A path to a ``.jsonl`` file (one JSON object per line, each treated as
-      a ``ParseResult``).
+      an ``EdgeRecord``).
     - A path to a ``.json`` file (must contain a JSON array, items handled as
       the sequence case below).
     - A path to any other text file (one edge string per line, fed to
       ``hedge``).
     - Any iterable of items accepted by ``hedge``.  ``dict`` items are first
-      converted to ``ParseResult`` via ``ParseResult.from_dict``.
+      converted to ``EdgeRecord`` via ``EdgeRecord.from_dict``.
 
     If *lazy* is ``True``, return a generator (lazy evaluation).
     If *lazy* is ``False`` (default), return a list.
@@ -74,7 +74,7 @@ def _load_jsonl(path: Path) -> Iterator[Hyperedge]:
             if not line:
                 continue
             d = json.loads(line)
-            pr = ParseResult.from_dict(d)
+            pr = EdgeRecord.from_dict(d)
             yield hedge(pr)
 
 
@@ -96,7 +96,7 @@ def _load_text(path: Path) -> Iterator[Hyperedge]:
 def _load_from_sequence(items: Iterable) -> Iterator[Hyperedge]:
     for item in items:
         if isinstance(item, dict):
-            pr = ParseResult.from_dict(item)
+            pr = EdgeRecord.from_dict(item)
             yield hedge(pr)
         else:
             yield hedge(item)

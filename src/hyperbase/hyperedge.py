@@ -72,11 +72,11 @@ class Hyperedge:
     def text(self) -> str | None:
         """Original-source text for this (sub-)edge.
 
-        Populated eagerly by the parse-result builder: an atom carries the
+        Populated eagerly by the edge-record builder: an atom carries the
         substring it was located at (or ``None`` for synthetic atoms); a
         non-atom carries the continuity-aware derivation against its loaded
         root (one or more verbatim slices of ``root.text``, joined). Returns
-        ``None`` for edges built outside of a parse-result load (e.g. fresh
+        ``None`` for edges built outside of an edge-record load (e.g. fresh
         transform output) -- those preserve per-atom ``tok_pos``/``text_span``
         but not the cached non-atom slice.
         """
