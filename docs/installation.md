@@ -56,4 +56,4 @@ uv run pytest
 
 Hyperbase is the foundation for working with Semantic Hypergraphs: it does not parse natural language itself. Parsing text into hyperedges is done by a separate package, hyperparser, which depends on hyperbase. Its edge records (`EdgeRecord`, one per sentence) can be turned into hyperedges with `hedge()`, or loaded from an edge-records `.jsonl` file with `load_edges()`.
 
-Reading text out of sources such as PDF files, web pages and Wikipedia articles is likewise the job of a separate package, hyperreaders.
+Reading text out of sources such as PDF files, web pages and Wikipedia articles is not part of hyperbase either.
