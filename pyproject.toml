@@ -55,6 +55,10 @@ pattern = "(?P<version>.+)"
 [tool.hatch.build.targets.wheel]
 packages = ["src/hyperbase"]
 
+# The version is read from VERSION, so uv must rebuild when it changes.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "VERSION" }]
+
 [tool.mypy]
 strict = true
 
