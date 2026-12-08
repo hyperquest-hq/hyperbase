@@ -4,7 +4,7 @@ Patterns are useful to identify hyperedge structures from which knowledge can be
 
 ## A simple example
 
-To exemplify, let us use hyperedges parsed from real text: an edge-records file (`ai.jsonl`, one parsed sentence per line, as a parser such as hyperparser writes it) holding the Wikipedia article on artificial intelligence. Let us load its hyperedges and find the most common patterns:
+To exemplify, let us use hyperedges from real text: an edge-records file (`ai.jsonl`, one sentence per line) holding the Wikipedia article on artificial intelligence. Let us load its hyperedges and find the most common patterns:
 
 ```python
 from hyperbase import load_edges

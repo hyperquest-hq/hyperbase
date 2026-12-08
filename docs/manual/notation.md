@@ -19,7 +19,7 @@ This is enough to represent any sentence in natural language, for example "The s
 
 SH notation offers two optional features: subtypes and namespaces.
 
-**Subtypes** provide additional information about an atome type, for exemple `maria/Cp` indicates that this conceot is a proper noun. Unlike the main types, subtypes are meant to be arbitrarily extendable and can have any length, for example, we could define the subtype math and use it in a predicate such as: `union/Pmath`. SH natural language parsers are expected to produce single-character subtypes according to the tables provided below,
+**Subtypes** provide additional information about an atome type, for exemple `maria/Cp` indicates that this conceot is a proper noun. Unlike the main types, subtypes are meant to be arbitrarily extendable and can have any length, for example, we could define the subtype math and use it in a predicate such as: `union/Pmath`. The standard subtypes are single characters, listed in the tables provided below.
 
 **Namespaces** allow us to distinguish atoms with the same root and type but that correspond to different things, for example: `paris/Cp/1` and `paris/Cp/2` to distinguish Paris (France) and Paris (Texas). They can also be used to distinguish the language from which an atom was extracted, for example: `ciel/Cc/fr`, `céu/Cc/pt` and `sky/Cc/en`. Like subtypes, namespaces are strings of lowercase alphanumeric characters of arbitrary length.
 
@@ -163,7 +163,7 @@ The structural connectors `:/J/.` and `+/B.am/.` stand for a connector the text 
 
 ## Subtypes
 
-The following tables present the subtypes that SH semantic parsers are expected to produce.
+The following tables present the standard subtypes.
 
 ### Concept
 
@@ -208,7 +208,7 @@ Appositives ("Obama, the president") are *not* builders: express them with a con
 | Code | Subtype | Example |
 |------|---------|---------|
 | Md | determinant, and determiner-like adjectives (see Adjectives and numbers) | the/Md, other/Md |
-| Ma | adjective: in parser output an attributive adjective is a `Ca` concept in a compound instead | |
+| Ma | adjective: an attributive adjective is a `Ca` concept in a compound instead (see Adjectives and numbers) | |
 | Mq | quantifier that is not a number (a number is a `Cq` concept) | all/Mq, several/Mq |
 | Mm | modal / tense / auxiliary | will/Mm, has/Mm |
 | Mv | passive voice (auxiliary, agent preposition, reflexive clitic) | was/Mv, by/Mv, se/Mv |
@@ -253,15 +253,13 @@ Text enclosed in a pair of brackets or quotes is wrapped in a conjunction with a
 An atom normally carries one token. Two kinds of atom may carry several:
 
 - a pair atom spells its opening and closing symbols (`%28%29/Jx` over `(` and `)`);
-- a number written across several tokens is a single quantitative concept spelling it as written: `-100,000/Cq` over `-` `100` `,` `000`, `134%2e34/Cq` over `134` `.` `34`. What counts as a number is `NUMBER_PATTERN` in `hyperparser.vocabulary`.
+- a number written across several tokens is a single quantitative concept spelling it as written: `-100,000/Cq` over `-` `100` `,` `000`, `134%2e34/Cq` over `134` `.` `34`.
 
 In a `tok_pos` tree such an atom's leaf lists all its tokens: `(3 (-1 4 ((5 7) 6)))` for "in Coimbra (Portugal)", `(1 0 (2 3 4 5))` for "temperature is -100,000". The tokens must spell the atom's root, and they are part of the text of every edge that holds the atom. A reader that wants one position per atom (`tok_pos_index`) gets the first.
 
 ## Special atoms
 
 Special atoms are annotated with the reserved `.` namespace.
-
-The machine-readable inventory of the atom types and special atoms below lives in hyperparser's `hyperparser.vocabulary`, and `hyperparser.correctness` checks every parse against it: an atom with a type outside those tables, or an atom in the reserved `.` namespace that is not one of the special atoms, is reported as a correctness failure. This stricter contract applies to *parser output* only — a hand-written or domain-specific hyperedge may still use any subtype it likes.
 
 | Atom | Purpose | Example |
 |------|---------|---------|

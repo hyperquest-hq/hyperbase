@@ -356,11 +356,12 @@ Returns a normalized version of the edge where argument roles (and their corresp
 
 ## The text attribute
 
-Both `Hyperedge` and `Atom` objects have a `text` attribute that stores the original natural language text the hyperedge stands for. This is set automatically when creating a hyperedge from an `EdgeRecord`:
+Both `Hyperedge` and `Atom` objects have a `text` attribute that stores the original natural language text the hyperedge stands for. This is set automatically when creating a hyperedge from an `EdgeRecord`, for example when loading an edge-records `.jsonl` file:
 
 ```python
-for result in parser.parse("Mary plays chess."):
-    edge = hedge(result)
+from hyperbase import load_edges
+
+for edge in load_edges("edges.jsonl"):
     print(edge.text)  # "Mary plays chess."
 ```
 
