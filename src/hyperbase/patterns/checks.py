@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import hyperbase.constants as const
@@ -25,12 +26,36 @@ def is_pattern(edge: Hyperedge) -> bool:
     return any(is_pattern(item) for item in edge)
 
 
+# A ``near`` naming its reach: ``near5``.
+_NEAR = re.compile(r"near([1-9][0-9]*)")
+
+
+def pattern_function(connector: Hyperedge) -> str | None:
+    """The pattern function a connector names, None when it names none: one
+    of ``PATTERN_FUNCTIONS`` (var, atoms, any, and, or, not, ...), untyped. A
+    ``near`` followed by its reach (``near5``) is ``near``."""
+    name = str(connector)
+    if name in const.PATTERN_FUNCTIONS:
+        return name
+    if _NEAR.fullmatch(name):
+        return "near"
+    return None
+
+
+def near_reach(connector: Hyperedge) -> int:
+    """How many edges after its first pattern's the ``near`` with this
+    connector reaches: the number it names, ``NEAR_REACH`` when it names
+    none."""
+    numbered = _NEAR.fullmatch(str(connector))
+    return int(numbered.group(1)) if numbered else const.NEAR_REACH
+
+
 def is_fun_pattern(edge: Hyperedge) -> bool:
-    """Check if edge is a functional pattern: its connector is one of
-    ``PATTERN_FUNCTIONS`` (var, atoms, any, and, or, not, ...), untyped."""
+    """Check if edge is a functional pattern: its connector names a pattern
+    function (see :func:`pattern_function`)."""
     if edge.atom:
         return False
-    return str(edge[0]) in const.PATTERN_FUNCTIONS
+    return pattern_function(edge[0]) is not None
 
 
 def is_variable(edge: Hyperedge) -> bool:

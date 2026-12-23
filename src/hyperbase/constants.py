@@ -54,7 +54,17 @@ PATTERN_FUNCTIONS: set[str] = {
     "and",
     "or",
     "not",
+    "next",
+    "near",
 }
+
+# The pattern functions whose patterns match one edge each, one after the
+# other along a sequence of edges (see ``hyperbase.patterns.sequence``).
+SEQUENCE_FUNCTIONS: set[str] = {"next", "near"}
+
+# How many edges after its first pattern's a ``near`` reaches when its
+# connector names no number (``near5`` reaches 5).
+NEAR_REACH = 3
 
 # Every argrole letter a well-formed edge may carry, on any connector. Parsers
 # use this order as the label order of their arc-role head: keep it stable.

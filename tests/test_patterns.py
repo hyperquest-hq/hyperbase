@@ -6,8 +6,11 @@ from hyperbase import hedge
 from hyperbase.patterns import (
     common_pattern,
     match_pattern,
+    match_sequence,
     merge_patterns,
+    sequence_pattern,
 )
+from hyperbase.patterns import sequence as seq
 from hyperbase.patterns.combine import more_general
 
 
@@ -1612,6 +1615,131 @@ class TestPatterns(unittest.TestCase):
             assert not edge.is_fun_pattern()
         assert match_pattern("(and/J mary/C john/C)", "(and/J * *)") == [{}]
         assert match_pattern("(not/M is/P)", "(not/M */P)") == [{}]
+
+    # sequence patterns: next, near
+
+    TEXT = (
+        "(has/P.so (the/M city/C) (a/M problem/C))",
+        "(is/P.sc (the/M weather/C) nice/Ca)",
+        "(proposes/P.so (the/M mayor/C) (a/M plan/C))",
+        "(is/P.sc (the/M plan/C) good/Ca)",
+        "(likes/P.so mary/Cp (the/M plan/C))",
+        "(has/P.so (the/M town/C) (a/M worry/C))",
+    )
+
+    def _text(self) -> list:
+        return [hedge(s) for s in self.TEXT]
+
+    def test_sequence_pattern_read(self) -> None:
+        read = sequence_pattern(hedge("(next (*/P * *) (*/P * *) */R)"))
+        assert read is not None
+        assert (read.kind, len(read.members), read.span) == ("next", 3, 2)
+        read = sequence_pattern(hedge("(near (*/P * *) */R)"))
+        assert read is not None
+        assert (read.kind, read.reach, read.span) == ("near", 3, 3)
+        read = sequence_pattern(hedge("(near12 (*/P * *) */R)"))
+        assert read is not None
+        assert (read.kind, read.reach) == ("near", 12)
+        assert sequence_pattern(hedge("(and (*/P * *) */R)")) is None
+        assert sequence_pattern(hedge("(near/J a/C b/C)")) is None
+        with pytest.raises(ValueError):
+            sequence_pattern(hedge("(near (*/P * *))"))
+
+    def test_sequence_is_fun_pattern(self) -> None:
+        for s in ("(next * *)", "(near * *)", "(near5 * *)"):
+            assert hedge(s).is_fun_pattern()
+        for s in ("(near0 * *)", "(next2 * *)", "(near/J a/C b/C)", "(nearby * *)"):
+            assert not hedge(s).is_fun_pattern()
+
+    def test_sequence_single_edge_never_matches(self) -> None:
+        assert match_pattern(self.TEXT[0], "(near (has/P.{so} * *) *)") == []
+        assert match_pattern(self.TEXT[0], "(and (next * *) *)") == []
+
+    def test_next_consecutive(self) -> None:
+        found = match_sequence(
+            self._text(), "(next (proposes/P.{so} WHO/C *) (is/P.{sc} * HOW/C))"
+        )
+        assert [m.at for m in found] == [(2, 3)]
+        assert found[0].variables == {
+            "WHO": hedge("(the/M mayor/C)"),
+            "HOW": hedge("good/Ca"),
+        }
+        assert found[0].where == {"WHO": 2, "HOW": 3}
+
+    def test_next_needs_the_edge_right_after(self) -> None:
+        pattern = "(next (has/P.{so} * *) (proposes/P.{so} * *))"
+        assert match_sequence(self._text(), pattern) == []
+
+    def test_next_three_members(self) -> None:
+        pattern = "(next (proposes/P.{so} * *) (is/P.{sc} * *) (likes/P.{so} WHO/C *))"
+        found = match_sequence(self._text(), pattern)
+        assert [m.at for m in found] == [(2, 3, 4)]
+        assert found[0].variables == {"WHO": hedge("mary/Cp")}
+
+    def test_near_default_reach(self) -> None:
+        pattern = "(near (has/P.{so} * WHAT/C) (proposes/P.{so} WHO/C *))"
+        found = match_sequence(self._text(), pattern)
+        assert [m.at for m in found] == [(0, 2)]
+        assert found[0].where == {"WHAT": 0, "WHO": 2}
+        # Four edges away: past the default reach of three.
+        pattern = "(near (has/P.{so} * *) (likes/P.{so} * *))"
+        assert match_sequence(self._text(), pattern) == []
+
+    def test_near_named_reach(self) -> None:
+        pattern = "(near4 (has/P.{so} * *) (likes/P.{so} * *))"
+        assert [m.at for m in match_sequence(self._text(), pattern)] == [(0, 4)]
+        pattern = "(near1 (has/P.{so} * *) (proposes/P.{so} * *))"
+        assert match_sequence(self._text(), pattern) == []
+
+    def test_near_looks_forward_only(self) -> None:
+        pattern = "(near (proposes/P.{so} * *) (has/P.{so} * *))"
+        # The edge after is three away; the one before is never looked at.
+        assert [m.at for m in match_sequence(self._text(), pattern)] == [(2, 5)]
+        pattern = "(near2 (proposes/P.{so} * *) (has/P.{so} * *))"
+        assert match_sequence(self._text(), pattern) == []
+
+    def test_near_members_in_order_from_the_first(self) -> None:
+        pattern = "(near (has/P.{so} * *) (is/P.{sc} * *) (is/P.{sc} * *))"
+        # Each on a later edge than the one before, all within three of the
+        # first.
+        assert [m.at for m in match_sequence(self._text(), pattern)] == [(0, 1, 3)]
+        pattern = "(near (has/P.{so} * *) (proposes/P.{so} * *) (is/P.{sc} * HOW/C))"
+        found = match_sequence(self._text(), pattern)
+        assert [m.at for m in found] == [(0, 2, 3)]
+        assert found[0].variables == {"HOW": hedge("good/Ca")}
+        pattern = "(near (has/P.{so} * *) (proposes/P.{so} * *) (likes/P.{so} * *))"
+        assert match_sequence(self._text(), pattern) == []
+
+    def test_near_earliest_edges(self) -> None:
+        pattern = "(near5 (has/P.{so} * *) (is/P.{sc} WHAT/C *))"
+        found = match_sequence(self._text(), pattern)
+        assert [m.at for m in found] == [(0, 1)]
+        assert found[0].variables == {"WHAT": hedge("(the/M weather/C)")}
+
+    def test_sequence_stops_at_the_end(self) -> None:
+        pattern = "(next (has/P.{so} * *) *)"
+        assert [m.at for m in match_sequence(self._text(), pattern)] == [(0, 1)]
+        assert match_sequence(self._text()[5:], pattern) == []
+        assert match_sequence([], pattern) == []
+
+    def test_sequence_first_binding_kept(self) -> None:
+        pattern = "(near (has/P.{so} X/C *) (proposes/P.{so} X/C *))"
+        found = match_sequence(self._text(), pattern)
+        assert found[0].variables == {"X": hedge("(the/M city/C)")}
+        assert found[0].where == {"X": 0}
+
+    def test_sequence_place(self) -> None:
+        read = sequence_pattern(hedge("(near2 * * *)"))
+        assert read is not None
+        hits = {(0, 3), (1, 4), (1, 5), (2, 5), (2, 6)}
+        assert seq.place(read, 3, 10, lambda k, i: (k, i) in hits) == (3, 4, 5)
+        assert seq.place(read, 3, 5, lambda k, i: (k, i) in hits) is None
+        assert seq.place(read, 4, 10, lambda k, i: (k, i) in hits) is None
+
+    def test_match_sequence_ordinary_pattern(self) -> None:
+        found = match_sequence(self._text(), "(is/P.{sc} * HOW/C)")
+        assert [m.at for m in found] == [(1,), (3,)]
+        assert found[1].where == {"HOW": 3}
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ import hyperbase.constants as const
 from hyperbase import hedge
 from hyperbase.constants import EdgeType
 from hyperbase.hyperedge import Atom, Hyperedge
+from hyperbase.patterns.checks import pattern_function
 
 # tok_pos can be nested lists/ints matching the edge structure
 TokPos = Any
@@ -632,7 +633,7 @@ class Matcher:
             assert fun_atom.atom
         except AssertionError as e:
             raise ValueError(f"Connector in fun pattern is not atom: {fun_atom}") from e
-        fun = cast(Atom, fun_atom).root()
+        fun = pattern_function(fun_atom) or cast(Atom, fun_atom).root()
         try:
             assert fun in const.PATTERN_FUNCTIONS
         except AssertionError as e:
@@ -747,5 +748,10 @@ class Matcher:
             if not self.classes(cast(Atom, class_atom).root(), edge):
                 return []
             return matches
+        elif fun in const.SEQUENCE_FUNCTIONS:
+            # Its patterns match one edge each along a sequence of edges, so
+            # no single edge matches it (see
+            # ``hyperbase.patterns.sequence.match_sequence``).
+            return []
         else:
             raise NotImplementedError(f"Pattern function '{fun}' not implemented.")

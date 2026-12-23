@@ -287,3 +287,42 @@ A `not` never assigns variables: whatever its pattern could capture belongs to a
 
 !!! note
     When a logical pattern is used as the connector of a larger pattern, as in `((or says/P.{so} claims/P.{so}) * *)`, the argument roles of the larger pattern are read from the first pattern it contains.
+
+### Next, near
+
+Two functional patterns match over a sequence of edges, such as the sentences of a text in reading order. They hold two patterns or more, and each of their patterns matches one edge of the sequence, in the order given: every pattern matches a later edge than the one before it.
+
+The `next` functional pattern matches consecutive edges: each pattern matches the edge right after the one before it:
+
+```clojure
+(next pattern_1 pattern_2 ...)
+```
+
+The `near` functional pattern lets the edges be apart: every pattern after the first matches within three edges of the first pattern's edge. A number after `near` sets another reach:
+
+```clojure
+(near pattern_1 pattern_2 ...)
+(near5 pattern_1 pattern_2 ...)
+```
+
+A single edge never matches these patterns, so they are matched with `match_sequence`, which takes the edges in order:
+
+```python
+from hyperbase import hedge
+from hyperbase.patterns import match_sequence
+
+edges = [
+    hedge("(has/P.so (the/M city/C) (a/M problem/C))"),
+    hedge("(is/P.sc (the/M weather/C) nice/Ca)"),
+    hedge("(proposes/P.so (the/M mayor/C) (a/M plan/C))"),
+]
+pattern = "(near (has/P.{so} * PROBLEM/C) (proposes/P.{so} WHO/C PLAN/C))"
+for match in match_sequence(edges, pattern):
+    print(match.at, match.variables, match.where)
+# (0, 2) {"PROBLEM": (a/M problem/C), "WHO": (the/M mayor/C), "PLAN": (a/M plan/C)}
+#        {"PROBLEM": 0, "WHO": 2, "PLAN": 2}
+```
+
+Each match gives the index of the edge each pattern matched (`at`), the variables of all the patterns, and the index of the edge each variable was bound on (`where`). There is one match per edge the first pattern matches, on the earliest later edges that fit. A variable named by two of the patterns keeps the value of the first that binds it.
+
+`next` and `near` are a pattern's outermost function: inside another pattern they match nothing. `match_sequence` also takes any other pattern, and matches it on each edge by itself.
